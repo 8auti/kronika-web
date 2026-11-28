@@ -5,6 +5,8 @@ import { auth } from "../firebase";
 
 import { menuPorRol } from "../config/menuPorRol";
 import { menuGlobal } from "../config/menuGlobal";
+import { useAuth } from "../auth/useAuth";
+import UnirseInstitucion from "./institucion/UnirseInstitucion";
 
 // El menú completo vive en el sidebar; el navbar solo da acceso al dashboard
 const opcionesPorRol = Object.fromEntries(
@@ -29,6 +31,12 @@ const COLOR_TAB = "#f3f4f6"; // gray-100
 function Navbar({ rol }) {
   const opciones = [...menuGlobal, ...(opcionesPorRol[rol] || [])];
   const { pathname } = useLocation();
+  const { usuario } = useAuth();
+
+  // Profesor (sin institución) y usuario pueden unirse con un código
+  const puedeUnirse =
+    rol === "usuario" || (rol === "profesor" && !usuario?.institucionId);
+  const [modalInstitucion, setModalInstitucion] = useState(false);
 
   const itemsRef = useRef({});
   const [indicador, setIndicador] = useState({ left: 0, width: 0, visible: false });
@@ -143,6 +151,15 @@ function Navbar({ rol }) {
           <div className="flex items-center gap-4 py-4">
             {rol ? (
               <>
+                {puedeUnirse && (
+                  <button
+                    type="button"
+                    onClick={() => setModalInstitucion(true)}
+                    className="rounded-lg border border-indigo-600 px-4 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50"
+                  >
+                    Unirme a una institución
+                  </button>
+                )}
                 <span className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-medium capitalize text-indigo-700">
                   {rol}
                 </span>
@@ -223,6 +240,19 @@ function Navbar({ rol }) {
               );
             })}
 
+            {puedeUnirse && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuAbierto(false);
+                  setModalInstitucion(true);
+                }}
+                className="rounded-lg px-3 py-3 text-left font-medium text-indigo-700 transition-colors hover:bg-gray-50"
+              >
+                Unirme a una institución
+              </button>
+            )}
+
             <div
               className={`flex items-center justify-between gap-3 pt-3 ${
                 opciones.length ? "mt-2 border-t border-gray-200" : ""
@@ -253,6 +283,10 @@ function Navbar({ rol }) {
           </div>
         </div>
       </div>
+
+      {modalInstitucion && (
+        <UnirseInstitucion onCerrar={() => setModalInstitucion(false)} />
+      )}
     </nav>
   );
 }
