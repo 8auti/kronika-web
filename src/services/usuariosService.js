@@ -251,6 +251,16 @@ export async function cambiarEstadoUsuario(uid, estado) {
   });
 }
 
+/**
+ * Desvincula a un profesor o alumno de su institución (le quita el
+ * campo "institucionId"). No borra la cuenta ni cambia su estado.
+ */
+export async function quitarDeInstitucion(uid) {
+  await updateDoc(doc(db, "users", uid), {
+    institucionId: deleteField(),
+  });
+}
+
 export function rutaInicio(rol) {
   if (!ROLES_CON_ACCESO.includes(rol)) {
     return "/sin-acceso";

@@ -6,6 +6,8 @@ export default function TarjetaUsuario({
   rolesEditables,
   onEditar,
   onAlternarEstado,
+  onEliminarDeInstitucion,
+  eliminarDeInstitucion = false,
   mostrarInstitucion = false,
 }) {
   const suspendido = usuario.estado === ESTADOS.BANEADO;
@@ -77,18 +79,29 @@ export default function TarjetaUsuario({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={() => onAlternarEstado(usuario)}
-          disabled={esElMismo}
-          className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium text-white disabled:opacity-40 ${
-            suspendido
-              ? "bg-green-600 hover:bg-green-700"
-              : "bg-red-500 hover:bg-red-600"
-          }`}
-        >
-          {suspendido ? "Reactivar" : "Suspender"}
-        </button>
+        {eliminarDeInstitucion ? (
+          <button
+            type="button"
+            onClick={() => onEliminarDeInstitucion(usuario)}
+            disabled={esElMismo}
+            className="flex-1 rounded-lg bg-red-500 px-3 py-2 text-sm font-medium text-white hover:bg-red-600 disabled:opacity-40"
+          >
+            Eliminar de la institución
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onAlternarEstado(usuario)}
+            disabled={esElMismo}
+            className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium text-white disabled:opacity-40 ${
+              suspendido
+                ? "bg-green-600 hover:bg-green-700"
+                : "bg-red-500 hover:bg-red-600"
+            }`}
+          >
+            {suspendido ? "Reactivar" : "Suspender"}
+          </button>
+        )}
       </div>
     </article>
   );

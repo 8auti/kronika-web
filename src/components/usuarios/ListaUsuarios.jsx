@@ -7,6 +7,8 @@ export default function ListaUsuarios({
   rolesEditables,
   onEditar,
   onAlternarEstado,
+  onEliminarDeInstitucion,
+  eliminarDeInstitucion = false,
   cargando,
   hayUsuariosRegistrados,
   mostrarInstitucion = false,
@@ -53,6 +55,8 @@ export default function ListaUsuarios({
                 rolesEditables={rolesEditables}
                 onEditar={onEditar}
                 onAlternarEstado={onAlternarEstado}
+                onEliminarDeInstitucion={onEliminarDeInstitucion}
+                eliminarDeInstitucion={eliminarDeInstitucion}
                 mostrarInstitucion={mostrarInstitucion}
               />
             ))}
@@ -70,6 +74,8 @@ export default function ListaUsuarios({
             rolesEditables={rolesEditables}
             onEditar={onEditar}
             onAlternarEstado={onAlternarEstado}
+            onEliminarDeInstitucion={onEliminarDeInstitucion}
+            eliminarDeInstitucion={eliminarDeInstitucion}
             mostrarInstitucion={mostrarInstitucion}
           />
         ))}

@@ -13,6 +13,7 @@ export default function PanelOrganizacion() {
       rolesCreables={ROLES_INSTITUCION}
       rolesVisibles={ROLES_INSTITUCION}
       institucionId={usuario.uid}
+      eliminarDeInstitucion
     />
   );
 }

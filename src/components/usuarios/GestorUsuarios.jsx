@@ -12,6 +12,7 @@ import {
   ROLES_INSTITUCION,
   crearUsuario,
   getUsuarios,
+  quitarDeInstitucion,
 } from "../../services/usuariosService";
 
 const FORMULARIO_VACIO = {
@@ -31,7 +32,10 @@ const FORMULARIO_VACIO = {
  *   y los usuarios nuevos quedan asociados a ella.
  * - mostrarInstitucion: (admin) muestra a qué institución pertenece cada
  *   profesor y alumno, y permite asignarla al crear o editar.
- * Suspender / reactivar está disponible para todas las filas listadas.
+ * - eliminarDeInstitucion: en lugar de "Suspender / Reactivar", cada fila
+ *   muestra "Eliminar de la institución" (desvincula al usuario de la
+ *   institución, sin borrar su cuenta).
+ * Por defecto, suspender / reactivar está disponible para todas las filas.
  */
 export default function GestorUsuarios({
   titulo,
@@ -41,6 +45,7 @@ export default function GestorUsuarios({
   rolesVisibles,
   institucionId,
   mostrarInstitucion = false,
+  eliminarDeInstitucion = false,
 }) {
   const { rol, usuario: usuarioActual } = useAuth();
 
@@ -259,6 +264,27 @@ export default function GestorUsuarios({
     }
   };
 
+  const quitarUsuario = async (u) => {
+    const confirmar = window.confirm(
+      `¿Seguro que querés eliminar a ${u.nombre || u.email} de la institución? Dejará de pertenecer a ella.`
+    );
+
+    if (!confirmar) return;
+
+    try {
+      setError("");
+      setMensaje("");
+
+      await quitarDeInstitucion(u.uid);
+
+      setMensaje("Usuario eliminado de la institución correctamente.");
+      await cargarUsuarios();
+    } catch (error) {
+      console.error(error);
+      setError(error.message || "No se pudo eliminar de la institución.");
+    }
+  };
+
   return (
     <>
       <main className="mx-auto max-w-7xl p-6">
@@ -437,6 +463,8 @@ export default function GestorUsuarios({
               rolesEditables={rolesEditables}
               onEditar={abrirEditar}
               onAlternarEstado={alternarEstado}
+              onEliminarDeInstitucion={quitarUsuario}
+              eliminarDeInstitucion={eliminarDeInstitucion}
               cargando={cargando}
               hayUsuariosRegistrados={usuarios.length > 0}
               mostrarInstitucion={mostrarInstitucion}
