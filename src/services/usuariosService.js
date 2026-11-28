@@ -18,17 +18,24 @@ import {
 
 import { app, db } from "../firebase";
 
-// Roles que el admin puede crear y editar
-export const ROLES = ["usuario", "admin", "editor", "institucion"];
+// Roles que el admin puede crear: admin, editor, institución, profesor y usuario
+export const ROLES = ["usuario", "admin", "editor", "institucion", "profesor"];
 
-// Roles que gestiona cada institución (el admin solo puede suspenderlos)
+// Roles que gestiona cada institución (profesor y alumno)
 export const ROLES_INSTITUCION = ["profesor", "alumno"];
 
-// Roles que el admin puede crear y editar (incluye profesores y alumnos)
-export const ROLES_ADMIN = [...ROLES, ...ROLES_INSTITUCION];
+// Roles que el admin puede crear (los alumnos los crea cada institución)
+export const ROLES_ADMIN = ROLES;
+
+// Roles cuyas filas puede editar el admin (incluye alumnos ya existentes)
+export const ROLES_ADMIN_EDITABLES = [...ROLES, "alumno"];
 
 // Roles que pueden iniciar sesión en la web
-export const ROLES_CON_ACCESO = [...ROLES, "profesor"];
+export const ROLES_CON_ACCESO = ROLES;
+
+// Valores iniciales de la cuenta de juego (solo rol "usuario")
+export const PLAN_INICIAL = "gratis";
+export const VIDAS_INICIALES = 5;
 
 export const ESTADOS = {
   ACTIVO: "activo",
@@ -51,6 +58,29 @@ export const ROLES_REGISTRO = [ROL_USUARIO, ROL_PROFESOR];
 // Rol por defecto de quien se registra solo
 export const ROL_REGISTRO = ROL_USUARIO;
 
+/**
+ * Campos propios de cada rol al crear el perfil. Tienen que coincidir con
+ * lo que permiten las reglas de Firestore:
+ * - usuario: plan, vidas y coleccionables_obtenidos
+ * - alumno: coleccionables_obtenidos
+ * - resto (admin, editor, institucion, profesor): nada de juego
+ */
+export function camposDeJuegoPorRol(rol) {
+  if (rol === "usuario") {
+    return {
+      plan: PLAN_INICIAL,
+      vidas: VIDAS_INICIALES,
+      coleccionables_obtenidos: {},
+    };
+  }
+
+  if (rol === "alumno") {
+    return { coleccionables_obtenidos: {} };
+  }
+
+  return {};
+}
+
 export async function crearPerfilPropio(
   uid,
   { nombre, email, rol = ROL_REGISTRO },
@@ -61,9 +91,12 @@ export async function crearPerfilPropio(
 
   await setDoc(doc(db, "users", uid), {
     nombre: nombre.trim(),
-    email: email.trim(),
+    // Firebase Auth guarda el correo en minúsculas y las reglas lo comparan
+    // con request.auth.token.email: si va con mayúsculas, el perfil se rechaza.
+    email: email.trim().toLowerCase(),
     rol,
     estado: ESTADOS.ACTIVO,
+    ...camposDeJuegoPorRol(rol),
     creadoEn: serverTimestamp(),
   });
 }
@@ -191,13 +224,14 @@ export async function crearUsuario(
   try {
     await setDoc(doc(db, "users", uid), {
       nombre: nombre.trim(),
-      email: email.trim(),
+      email: email.trim().toLowerCase(),
       rol,
       // Solo profesores y alumnos pertenecen a una institución
       ...(institucionId && ROLES_INSTITUCION.includes(rol)
         ? { institucionId }
         : {}),
       estado: ESTADOS.ACTIVO,
+      ...camposDeJuegoPorRol(rol),
       creadoEn: serverTimestamp(),
     });
   } catch (error) {

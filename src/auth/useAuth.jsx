@@ -18,6 +18,9 @@ export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
   const [rol, setRol] = useState(null);
   const [cargando, setCargando] = useState(true);
+  // true cuando se cerró la sesión de una cuenta suspendida (así el login
+  // puede avisarlo sin depender de leer el perfil después del signOut)
+  const [suspendido, setSuspendido] = useState(false);
 
   // Lee el perfil de Firestore del usuario de Firebase y actualiza el estado
   const cargarPerfil = useCallback(async (firebaseUser) => {
@@ -36,11 +39,14 @@ export function AuthProvider({ children }) {
 
         // Usuario baneado por el admin: cerrar sesión
         if (estaBaneado(datos)) {
+          setSuspendido(true);
           await signOut(auth);
           setUsuario(null);
           setRol(null);
           return;
         }
+
+        setSuspendido(false);
 
         setUsuario({
           uid: firebaseUser.uid,
@@ -85,6 +91,8 @@ export function AuthProvider({ children }) {
         usuario,
         rol,
         cargando,
+        suspendido,
+        limpiarSuspension: () => setSuspendido(false),
         recargarPerfil,
       }}
     >

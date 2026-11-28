@@ -377,7 +377,10 @@ export default function GestorUsuarios({
                   disabled={editandoseASiMismo}
                   className="w-full rounded-lg border border-gray-300 px-3 py-2 capitalize disabled:bg-gray-100 disabled:text-gray-500"
                 >
-                  {rolesCreables.map((r) => (
+                  {(editando && !rolesCreables.includes(formulario.rol)
+                    ? [...rolesCreables, formulario.rol]
+                    : rolesCreables
+                  ).map((r) => (
                     <option key={r} value={r}>
                       {r}
                     </option>

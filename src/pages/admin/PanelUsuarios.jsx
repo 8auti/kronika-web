@@ -1,15 +1,18 @@
 import GestorUsuarios from "../../components/usuarios/GestorUsuarios";
-import { ROLES_ADMIN } from "../../services/usuariosService";
+import {
+  ROLES_ADMIN,
+  ROLES_ADMIN_EDITABLES,
+} from "../../services/usuariosService";
 
-// El admin crea y edita todos los roles (admin, editor, institución,
-// profesor, alumno y usuario), y ve a qué institución pertenece cada
-// profesor y alumno.
+// El admin crea admin, editor, institución, profesor y usuario (los alumnos
+// los crea cada institución) y edita también a los alumnos existentes.
 export default function PanelUsuarios() {
   return (
     <GestorUsuarios
       titulo="Gestión de usuarios"
       descripcion="Administración de usuarios de Kronika"
       rolesCreables={ROLES_ADMIN}
+      rolesEditables={ROLES_ADMIN_EDITABLES}
       mostrarInstitucion
     />
   );
