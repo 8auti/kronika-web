@@ -26,6 +26,7 @@ import {
   btnSecundario,
   inputClase,
 } from "../../components/nodos/estilos";
+import ImportarJson from "../../components/nodos/ImportarJson";
 
 import {
   ChevronDown,
@@ -56,6 +57,9 @@ export default function PanelCurso() {
 
   const [formUnidad, setFormUnidad] = useState(null);
   const [formNodo, setFormNodo] = useState(null);
+  // null = cerrado; { unidad: null } = importar al curso; { unidad: u } = importar nodos en esa unidad
+  const [formImportar, setFormImportar] = useState(null);
+  const [exito, setExito] = useState("");
 
   const [abiertas, setAbiertas] = useState(() => new Set());
   const [arrastrando, setArrastrando] = useState(null);
@@ -111,6 +115,7 @@ export default function PanelCurso() {
   const ejecutar = async (accion, mensajeError) => {
     try {
       setError("");
+      setExito("");
       setGuardando(true);
       await accion();
       await cargar();
@@ -138,11 +143,13 @@ export default function PanelCurso() {
 
   const abrirUnidadNueva = () => {
     setFormNodo(null);
+    setFormImportar(null);
     setFormUnidad({ id: null, titulo: "", orden: siguienteOrdenUnidad() });
   };
 
   const abrirUnidadEdicion = (u) => {
     setFormNodo(null);
+    setFormImportar(null);
     setFormUnidad({ id: u.id, titulo: u.titulo ?? "", orden: u.orden ?? 1 });
   };
 
@@ -179,8 +186,35 @@ export default function PanelCurso() {
     );
   };
 
+  const abrirImportar = (unidad = null) => {
+    setError("");
+    setExito("");
+    setFormUnidad(null);
+    setFormNodo(null);
+    setFormImportar({ unidad });
+  };
+
+  const alImportar = async ({ unidadesNuevas, nodos, unidadId }) => {
+    setFormImportar(null);
+    setExito(
+      `Se importaron ${nodos} nodo${nodos === 1 ? "" : "s"}` +
+        (unidadesNuevas.length
+          ? ` y ${unidadesNuevas.length} unidad${unidadesNuevas.length === 1 ? "" : "es"}.`
+          : ".")
+    );
+    // Deja abiertas las unidades donde cayó lo importado
+    setAbiertas((prev) => {
+      const nuevo = new Set(prev);
+      unidadesNuevas.forEach((id) => nuevo.add(id));
+      if (unidadId) nuevo.add(unidadId);
+      return nuevo;
+    });
+    await cargar();
+  };
+
   const abrirNodoNuevo = (unidadId) => {
     setFormUnidad(null);
+    setFormImportar(null);
     setFormNodo({
       unidadId,
       titulo: "",
@@ -491,6 +525,14 @@ export default function PanelCurso() {
                 >
                   {curso.publicado ? "Despublicar" : "Publicar"}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => abrirImportar(null)}
+                  disabled={guardando}
+                  className={btnSecundario}
+                >
+                  Importar unidad
+                </button>
                 {!formUnidad && (
                   <button
                     type="button"
@@ -505,6 +547,17 @@ export default function PanelCurso() {
           </div>
 
           {error && <p className="mb-4 text-red-600">{error}</p>}
+          {exito && <p className="mb-4 text-green-700">{exito}</p>}
+
+          {puedeEditar && formImportar && (
+            <ImportarJson
+              key={formImportar.unidad?.id ?? "curso"}
+              cursoId={cursoId}
+              unidad={formImportar.unidad}
+              onCancelar={() => setFormImportar(null)}
+              onImportado={alImportar}
+            />
+          )}
 
           {puedeEditar && formUnidad && (
             <form
@@ -706,6 +759,13 @@ export default function PanelCurso() {
                             className={btnPrimario}
                           >
                             + Nodo
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => abrirImportar(u)}
+                            className={btnEditar}
+                          >
+                            Importar nodos
                           </button>
                           <button
                             type="button"
