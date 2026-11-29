@@ -293,8 +293,8 @@ function Instituciones() {
  
         <ul className="mt-12 grid gap-10 md:mt-16 md:grid-cols-3 md:gap-8">
           {HERRAMIENTAS.map(({ titulo, descripcion, img }, i) => (
-            <Reveal delay={i * 220} className="flex-1">
-              <li key={titulo}>
+            <Reveal key={titulo} delay={i * 220} className="flex-1">
+              <li>
                 <div className="flex aspect-[8/5] w-full items-center justify-center rounded-3xl border border-gray-200 bg-white">
                   <img src={img} alt={titulo} className="h-full w-full object-contain" />
                 </div>
