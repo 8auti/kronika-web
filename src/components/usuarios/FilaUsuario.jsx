@@ -6,6 +6,9 @@ export default function FilaUsuario({
   rolesEditables,
   onEditar,
   onAlternarEstado,
+  onEliminarDeInstitucion,
+  eliminarDeInstitucion = false,
+  mostrarInstitucion = false,
 }) {
   const suspendido = usuario.estado === ESTADOS.BANEADO;
 
@@ -30,6 +33,12 @@ export default function FilaUsuario({
           {usuario.rol || "-"}
         </span>
       </td>
+
+      {mostrarInstitucion && (
+        <td className="px-4 py-3">
+          {usuario.institucionNombre ?? "-"}
+        </td>
+      )}
 
       <td className="px-4 py-3">
         <span
@@ -61,23 +70,39 @@ export default function FilaUsuario({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={() => onAlternarEstado(usuario)}
-          disabled={esElMismo}
-          title={
-            esElMismo
-              ? "No podés suspenderte a vos mismo"
-              : undefined
-          }
-          className={`rounded-lg px-3 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-40 ${
-            suspendido
-              ? "bg-green-600 hover:bg-green-700"
-              : "bg-red-500 hover:bg-red-600"
-          }`}
-        >
-          {suspendido ? "Reactivar" : "Suspender"}
-        </button>
+        {eliminarDeInstitucion ? (
+          <button
+            type="button"
+            onClick={() => onEliminarDeInstitucion(usuario)}
+            disabled={esElMismo}
+            title={
+              esElMismo
+                ? "No podés eliminarte a vos mismo"
+                : undefined
+            }
+            className="rounded-lg bg-red-500 px-3 py-2 font-medium text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Eliminar de la institución
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onAlternarEstado(usuario)}
+            disabled={esElMismo}
+            title={
+              esElMismo
+                ? "No podés suspenderte a vos mismo"
+                : undefined
+            }
+            className={`rounded-lg px-3 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-40 ${
+              suspendido
+                ? "bg-green-600 hover:bg-green-700"
+                : "bg-red-500 hover:bg-red-600"
+            }`}
+          >
+            {suspendido ? "Reactivar" : "Suspender"}
+          </button>
+        )}
       </td>
     </tr>
   );

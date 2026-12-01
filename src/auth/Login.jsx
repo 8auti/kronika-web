@@ -19,6 +19,53 @@ import {
 import { useAuth } from "./useAuth.jsx"; 
 import { rutaInicio } from "../services/usuariosService";   // sumarlo al import existente
  
+const MSG_SIN_CUENTA =
+  "No encontramos una cuenta con ese correo. Creá una cuenta para ingresar.";
+const MSG_SUSPENDIDA =
+  "Tu cuenta está suspendida. Contactá a un administrador si creés que fue un error.";
+
+/**
+ * Traduce el error de signInWithEmailAndPassword. `sinCuenta` indica que
+ * hay que ofrecer el enlace para crear una cuenta.
+ *
+ * Con la protección contra enumeración de correos activada, Firebase
+ * devuelve "auth/invalid-credential" tanto si el correo no existe como si
+ * la contraseña es incorrecta, y no se pueden distinguir.
+ */
+function errorLogin(error) {
+  switch (error.code) {
+    case "auth/user-not-found":
+      return { mensaje: MSG_SIN_CUENTA, sinCuenta: true };
+    case "auth/user-disabled":
+      return { mensaje: MSG_SUSPENDIDA, sinCuenta: false };
+    case "auth/wrong-password":
+      return { mensaje: "La contraseña es incorrecta.", sinCuenta: false };
+    case "auth/invalid-credential":
+      return {
+        mensaje:
+          "El correo o la contraseña son incorrectos. Si todavía no tenés cuenta, creá una.",
+        sinCuenta: true,
+      };
+    case "auth/invalid-email":
+      return { mensaje: "El formato del correo no es válido.", sinCuenta: false };
+    case "auth/too-many-requests":
+      return {
+        mensaje: "Demasiados intentos. Esperá unos minutos e intentá de nuevo.",
+        sinCuenta: false,
+      };
+    case "auth/network-request-failed":
+      return {
+        mensaje: "Error de red. Revisá tu conexión e intentá de nuevo.",
+        sinCuenta: false,
+      };
+    default:
+      return {
+        mensaje: "No se pudo iniciar sesión. Intentá de nuevo.",
+        sinCuenta: false,
+      };
+  }
+}
+
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
  
@@ -57,12 +104,13 @@ function mensajeErrorReset(error) {
  
 export default function Login() {
   const navigate = useNavigate();
-  const { usuario, rol } = useAuth();
+  const { usuario, rol, suspendido, limpiarSuspension } = useAuth();
  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
  
   const [error, setError] = useState("");
+  const [sinCuenta, setSinCuenta] = useState(false);
   const [aviso, setAviso] = useState("");
   const [cargando, setCargando] = useState(false);
   const [modoReset, setModoReset] = useState(false);
@@ -99,9 +147,8 @@ export default function Login() {
  
       if (!usuarioSnap.exists()) {
         await descartarSesion(usuario, esCuentaNueva);
-        setError(
-          "Tu cuenta no tiene un perfil configurado. Pedile al administrador que te dé de alta.",
-        );
+        setError(MSG_SIN_CUENTA);
+        setSinCuenta(true);
         return;
       }
  
@@ -115,7 +162,7 @@ export default function Login() {
  
     if (estaBaneado(datos)) {
       await signOut(auth);
-      setError("Tu cuenta fue suspendida. Contactá al administrador.");
+      setError(MSG_SUSPENDIDA);
       return;
     }
     
@@ -126,12 +173,14 @@ export default function Login() {
     event.preventDefault();
  
     setError("");
+    setSinCuenta(false);
+    limpiarSuspension();
     setCargando(true);
  
     try {
       const credenciales = await signInWithEmailAndPassword(
         auth,
-        email,
+        email.trim(),
         password,
       );
  
@@ -139,7 +188,9 @@ export default function Login() {
     } catch (error) {
       console.error("Error al iniciar sesión:", error);
  
-      setError("El correo o la contraseña son incorrectos.");
+      const { mensaje, sinCuenta: ofrecerRegistro } = errorLogin(error);
+      setError(mensaje);
+      setSinCuenta(ofrecerRegistro);
     } finally {
       setCargando(false);
     }
@@ -148,6 +199,8 @@ export default function Login() {
   function cambiarModo(reset) {
     setModoReset(reset);
     setError("");
+    setSinCuenta(false);
+    limpiarSuspension();
     setAviso("");
     setPassword("");
   }
@@ -178,6 +231,8 @@ export default function Login() {
  
   async function handleGoogle() {
     setError("");
+    setSinCuenta(false);
+    limpiarSuspension();
     setCargando(true);
  
     try {
@@ -270,9 +325,20 @@ export default function Login() {
             </div>
           )}
 
-          {error && (
+          {(suspendido || error) && (
             <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
-              {error}
+              {suspendido ? MSG_SUSPENDIDA : error}
+              {!suspendido && sinCuenta && (
+                <>
+                  {" "}
+                  <Link
+                    to="/registro"
+                    className="font-medium underline hover:text-red-700"
+                  >
+                    Crear cuenta
+                  </Link>
+                </>
+              )}
             </p>
           )}
 

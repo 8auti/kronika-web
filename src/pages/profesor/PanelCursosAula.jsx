@@ -6,6 +6,7 @@ import {
   crearCursoEnAula,
   getAula,
   getCursosDeAula,
+  regenerarCodigoAula,
 } from "../../services/aulasService";
 import {
   actualizarCurso,
@@ -45,6 +46,7 @@ export default function PanelCursosAula() {
   const [guardando, setGuardando] = useState(false);
   const [subiendoImagen, setSubiendoImagen] = useState(false);
   const [error, setError] = useState("");
+  const [regenerando, setRegenerando] = useState(false);
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [editandoId, setEditandoId] = useState(null);
@@ -187,6 +189,26 @@ export default function PanelCursosAula() {
     }
   };
 
+  const regenerarCodigo = async () => {
+    const ok = window.confirm(
+      "Se creará un código nuevo y el actual dejará de funcionar. " +
+        "Los alumnos que ya se unieron siguen en el aula. ¿Continuar?"
+    );
+    if (!ok) return;
+
+    try {
+      setError("");
+      setRegenerando(true);
+      const codigo = await regenerarCodigoAula(aulaId);
+      setAula((prev) => ({ ...prev, codigo_aula: codigo }));
+    } catch (e) {
+      console.error(e);
+      setError("No se pudo generar un código nuevo.");
+    } finally {
+      setRegenerando(false);
+    }
+  };
+
   // Cursos de Kronika que ya fueron copiados a esta aula
   const yaAgregados = new Set(cursos.map((c) => c.curso_origen_id));
 
@@ -213,6 +235,14 @@ export default function PanelCursosAula() {
                     <span className="rounded bg-indigo-50 px-2 py-0.5 font-mono text-indigo-700">
                       {aula.codigo_aula}
                     </span>
+                    <button
+                      type="button"
+                      onClick={regenerarCodigo}
+                      disabled={regenerando}
+                      className="ml-2 text-xs font-medium text-indigo-600 hover:underline disabled:opacity-50"
+                    >
+                      {regenerando ? "Generando…" : "Generar nuevo código"}
+                    </button>
                   </p>
                 )}
               </div>

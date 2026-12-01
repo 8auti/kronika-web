@@ -73,6 +73,14 @@ export async function actualizarAula(aulaId, { nombre }) {
   return updateDoc(doc(db, "aulas", aulaId), { nombre });
 }
 
+// Genera un código nuevo para el aula (el anterior deja de funcionar al instante).
+// Los alumnos que ya se unieron siguen inscriptos: la inscripción guarda aula_id, no el código.
+export async function regenerarCodigoAula(aulaId) {
+  const codigo = await generarCodigoUnico();
+  await updateDoc(doc(db, "aulas", aulaId), { codigo_aula: codigo });
+  return codigo;
+}
+
 // Borra en cascada: cursos del aula (con sus nodos) -> aula
 export async function eliminarAula(aulaId) {
   const cursos = await getCursosDeAula(aulaId);

@@ -4,6 +4,7 @@ const { setGlobalOptions } = require("firebase-functions/v2");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { isDeepStrictEqual } = require("util");
+const { randomInt } = require("crypto");
 
 initializeApp();
 const db = getFirestore();
@@ -578,6 +579,142 @@ exports.unirseAula = onCall(async (request) => {
   if (lim) await limRef.delete(); // código correcto: se reinicia el contador de fallos
 
   return { aulaId: aulaDoc.id, nombre: aula.nombre ?? "", yaInscripto };
+});
+
+// =====================================================================
+// INSTITUCIONES: código de invitación para que profesores y alumnos se unan
+// =====================================================================
+// El código vive en dos lugares:
+//  - users/{institucionUid}.codigo_invitacion  -> lo lee la institución en su panel
+//  - codigos_institucion/{CODIGO} = { institucionId } -> índice para buscar por código
+// Ningún cliente escribe nada de esto: solo estas funciones (ver firestore.rules).
+
+// Sin 0/O/1/I/L para que no se confundan al dictarlo o copiarlo
+const ALFABETO_CODIGO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const LARGO_CODIGO_INSTITUCION = 8;
+
+function generarCodigoInstitucion() {
+  let c = "";
+  for (let i = 0; i < LARGO_CODIGO_INSTITUCION; i++) {
+    c += ALFABETO_CODIGO[randomInt(ALFABETO_CODIGO.length)];
+  }
+  return c;
+}
+
+// La institución crea su código (si no tenía) o lo reemplaza por uno nuevo.
+// El código anterior deja de funcionar al instante; los que ya se unieron no se tocan.
+exports.regenerarCodigoInstitucion = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Iniciá sesión.");
+  const uid = request.auth.uid;
+  const userRef = db.doc(`users/${uid}`);
+
+  for (let intento = 0; intento < 5; intento++) {
+    const codigo = generarCodigoInstitucion();
+    const nuevoRef = db.doc(`codigos_institucion/${codigo}`);
+    try {
+      return await db.runTransaction(async (tx) => {
+        const userSnap = await tx.get(userRef);
+        if (!userSnap.exists) throw new HttpsError("permission-denied", "Perfil inexistente.");
+        const user = userSnap.data();
+        if (user.estado === "suspendido" || user.activo === false) {
+          throw new HttpsError("permission-denied", "Cuenta suspendida.");
+        }
+        if (user.rol !== "institucion") {
+          throw new HttpsError("permission-denied", "Solo las instituciones tienen código de invitación.");
+        }
+        const nuevoSnap = await tx.get(nuevoRef);
+        if (nuevoSnap.exists) return null; // colisión (muy rara): se reintenta con otro
+
+        if (user.codigo_invitacion) {
+          tx.delete(db.doc(`codigos_institucion/${user.codigo_invitacion}`));
+        }
+        tx.set(nuevoRef, { institucionId: uid, creado: Timestamp.now() });
+        tx.update(userRef, {
+          codigo_invitacion: codigo,
+          codigo_invitacion_actualizado: Timestamp.now(),
+        });
+        return { codigo };
+      }).then((r) => {
+        if (r) return r;
+        throw new Error("colision");
+      });
+    } catch (e) {
+      if (e instanceof HttpsError) throw e;
+      if (e.message !== "colision") throw e;
+    }
+  }
+  throw new HttpsError("internal", "No se pudo generar el código. Probá de nuevo.");
+});
+
+// Un profesor, alumno o usuario se une a una institución con su código.
+// Si es "usuario", pasa a rol "alumno".
+exports.unirseInstitucion = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Iniciá sesión.");
+  const uid = request.auth.uid;
+  const bruto = request.data && request.data.codigo;
+  if (typeof bruto !== "string") throw new HttpsError("invalid-argument", "Ingresá el código.");
+  const codigo = bruto.trim().toUpperCase();
+  if (codigo.length < 3 || codigo.length > 40) {
+    throw new HttpsError("invalid-argument", "El código no es válido.");
+  }
+
+  const userRef = db.doc(`users/${uid}`);
+  const userSnap = await userRef.get();
+  if (!userSnap.exists) throw new HttpsError("permission-denied", "Perfil inexistente.");
+  const user = userSnap.data();
+  if (user.estado === "suspendido" || user.activo === false) {
+    throw new HttpsError("permission-denied", "Cuenta suspendida.");
+  }
+  // profesor: queda como profesor. usuario: pasa a ser alumno. alumno: solo si no tiene institución.
+  if (!["profesor", "alumno", "usuario"].includes(user.rol)) {
+    throw new HttpsError("permission-denied", "Tu tipo de cuenta no puede unirse a una institución.");
+  }
+
+  // Anti fuerza bruta (mismo esquema que unirseAula)
+  const ahora = new Date();
+  const limRef = db.doc(`users/${uid}/limites/unirse_institucion`);
+  const limSnap = await limRef.get();
+  const lim = limSnap.exists ? limSnap.data() : null;
+  const enVentana = !!(lim && lim.desde &&
+    ahora.getTime() - lim.desde.toDate().getTime() < VENTANA_CODIGOS_MS);
+  if (enVentana && (lim.fallidos || 0) >= MAX_CODIGOS_FALLIDOS) {
+    throw new HttpsError("resource-exhausted", "Demasiados intentos. Probá de nuevo en unos minutos.");
+  }
+
+  const codSnap = await db.doc(`codigos_institucion/${codigo}`).get();
+  if (!codSnap.exists) {
+    if (enVentana) await limRef.set({ fallidos: FieldValue.increment(1) }, { merge: true });
+    else await limRef.set({ fallidos: 1, desde: Timestamp.fromDate(ahora) });
+    throw new HttpsError("not-found", "No encontramos una institución con ese código.");
+  }
+  const institucionId = codSnap.data().institucionId;
+
+  const instSnap = await db.doc(`users/${institucionId}`).get();
+  const inst = instSnap.exists ? instSnap.data() : null;
+  if (!inst || inst.rol !== "institucion" || inst.estado === "suspendido" || inst.activo === false) {
+    throw new HttpsError("failed-precondition", "Esa institución no está disponible.");
+  }
+
+  if (user.institucionId === institucionId) {
+    if (lim) await limRef.delete();
+    return { institucionId, nombre: inst.nombre ?? "", yaEraMiembro: true };
+  }
+  if (user.institucionId) {
+    throw new HttpsError("failed-precondition", "Ya pertenecés a otra institución. Pedí que te desvinculen primero.");
+  }
+
+  // Un "usuario" se convierte en alumno al unirse (conserva su progreso, xp, gemas, etc.)
+  const cambios = { institucionId };
+  const ahoraEsAlumno = user.rol === "usuario";
+  if (ahoraEsAlumno) cambios.rol = "alumno";
+  await userRef.update(cambios);
+  if (lim) await limRef.delete();
+  return {
+    institucionId,
+    nombre: inst.nombre ?? "",
+    yaEraMiembro: false,
+    rol: ahoraEsAlumno ? "alumno" : user.rol,
+  };
 });
 
 // =====================================================================
