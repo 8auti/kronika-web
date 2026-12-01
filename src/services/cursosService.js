@@ -549,6 +549,21 @@ export async function actualizarNodo(cursoId, nodoId, datos) {
   await batch.commit();
 }
 
+// Borra de una vez los nodos indicados (los "sin unidad"). No hace falta renumerar:
+// los nodos sin unidad no tienen orden. Se parte en lotes por el límite de 500
+// operaciones de Firestore por batch.
+export async function eliminarNodosPorIds(cursoId, nodoIds) {
+  const TAM_LOTE = 400;
+  for (let i = 0; i < nodoIds.length; i += TAM_LOTE) {
+    const batch = writeBatch(db);
+    nodoIds
+      .slice(i, i + TAM_LOTE)
+      .forEach((id) => batch.delete(doc(nodosRef(cursoId), id)));
+    batch.update(cursoRef(cursoId), { version: increment(1) });
+    await batch.commit();
+  }
+}
+
 // Al borrar, los nodos que quedan en la misma unidad se renumeran
 // (1, 2, 3 y se borra el 2 -> 1, 2).
 export async function eliminarNodo(cursoId, nodoId) {
