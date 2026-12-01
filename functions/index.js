@@ -16,7 +16,7 @@ const XP_POR_TIPO = { lectura: 5, trivia: 10, ordenar: 15, emparejar: 15, jefe: 
 const PLAN_ILIMITADO = "premium"; // <- poné el valor real del campo "plan" con vidas infinitas
 // Horas que tarda en regenerarse una vida (RF-37). Es el valor por defecto: si existe el documento
 // config/juego con el campo numérico "horas_regeneracion_vida", ese valor lo reemplaza (sin redeploy).
-const HORAS_REGENERACION_VIDA = 1;
+const HORAS_REGENERACION_VIDA = 5;
 const ZONA = "America/Argentina/Buenos_Aires";
 
 // ---- Auxiliares ----
@@ -410,6 +410,7 @@ exports.completarNodo = onCall(async (request) => {
         nombre: datos.nombre ?? null,
         titulo: datos.titulo ?? null,
         rareza: datos.rareza ?? null,
+        descripcion: datos.descripcion ?? null,
         imagen_url: datos.imagen_url ?? null,
       })),
     };
@@ -633,3 +634,5 @@ exports.mantenerUnidades = onDocumentWritten("cursos/{cursoId}", async (event) =
   if (antes && isDeepStrictEqual(antes.unidades ?? [], despues.unidades ?? [])) return;
   await reconstruirCurso(event.params.cursoId);
 });
+
+Object.assign(exports, require("./ranking"));
