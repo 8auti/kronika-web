@@ -7,6 +7,7 @@ import {
   actualizarNodo,
   crearNodo,
   eliminarNodo,
+  eliminarNodosPorIds,
   eliminarUnidad,
   etiquetaTipoNodo,
   getCurso,
@@ -119,9 +120,11 @@ export default function PanelCurso() {
       setGuardando(true);
       await accion();
       await cargar();
+      return true;
     } catch (e) {
       console.error(e);
       setError(mensajeError);
+      return false;
     } finally {
       setGuardando(false);
     }
@@ -259,6 +262,28 @@ export default function PanelCurso() {
       () => eliminarNodo(cursoId, n.id),
       "No se pudo eliminar el nodo."
     );
+  };
+
+  const vaciarSinUnidad = async () => {
+    const cantidad = huerfanos.length;
+    if (!cantidad) return;
+    if (
+      !window.confirm(
+        `¿Vaciar "Nodos sin unidad"? Se eliminarán ${cantidad} nodo${cantidad === 1 ? "" : "s"} de forma permanente. Esta acción no se puede deshacer.`
+      )
+    )
+      return;
+
+    const ok = await ejecutar(
+      () =>
+        eliminarNodosPorIds(
+          cursoId,
+          huerfanos.map((n) => n.id)
+        ),
+      "No se pudieron eliminar los nodos sin unidad."
+    );
+    if (ok)
+      setExito(`Se eliminaron ${cantidad} nodo${cantidad === 1 ? "" : "s"} sin unidad.`);
   };
 
   const zona = (clave, unidadId) => ({
@@ -815,13 +840,14 @@ export default function PanelCurso() {
                     </span>
                   </h2>
 
-                  {puedeEditar && (
+                  {puedeEditar && huerfanos.length > 0 && (
                     <button
                       type="button"
-                      onClick={() => abrirNodoNuevo(null)}
-                      className={btnPrimario}
+                      onClick={vaciarSinUnidad}
+                      disabled={guardando}
+                      className={btnPeligro}
                     >
-                      + Nodo
+                      Vaciar
                     </button>
                   )}
                 </div>

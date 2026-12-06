@@ -74,8 +74,7 @@ export default function CodigoInvitacion({ institucionId }) {
         </h2>
         <p className="mt-1 text-sm text-gray-500">
           Compartilo con profesores y alumnos para que se unan a tu
-          institución. Si lo viste en manos de alguien que no debía,
-          generá uno nuevo.
+          institución.
         </p>
 
         {error && (
