@@ -12,6 +12,7 @@ import {
 } from "../../services/coleccionablesService";
 import SelectorImagen from "../../components/SelectorImagen";
 import { CARPETAS } from "../../services/imagenesService";
+import TextoTruncado from "../../components/TextoTruncado";
 
 const inputClase =
   "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
@@ -268,38 +269,45 @@ export default function PanelColeccionables() {
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+              className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
             >
               {item.imagen_url && (
                 <img
                   src={item.imagen_url}
                   alt={item.nombre}
-                  className="mb-3 h-40 w-full rounded-lg object-contain"
+                  className="h-40 w-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
                 />
               )}
-              <h3 className="font-semibold">{item.nombre}</h3>
-              <p className="mb-1 text-xs text-gray-500">
-                {etiquetaRareza(item.rareza)}
-                {item.activa === false && " · Inactiva"}
-              </p>
-              {item.descripcion && (
-                <p className="mb-3 text-sm text-gray-600">{item.descripcion}</p>
-              )}
-              <div className="mt-auto flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => abrirEdicion(item)}
-                  className={btnEditar}
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => eliminar(item)}
-                  className={btnPeligro}
-                >
-                  Eliminar
-                </button>
+              <div className="flex flex-1 flex-col p-4">
+                <h3 className="font-semibold">{item.nombre}</h3>
+                <p className="mb-1 text-xs text-gray-500">
+                  {etiquetaRareza(item.rareza)}
+                  {item.activa === false && " · Inactiva"}
+                </p>
+                <TextoTruncado
+                  texto={item.descripcion}
+                  limite={120}
+                  className="mb-3 text-sm text-gray-600"
+                />
+                <div className="mt-auto flex gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => abrirEdicion(item)}
+                    className={btnEditar}
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => eliminar(item)}
+                    className={btnPeligro}
+                  >
+                    Eliminar
+                  </button>
+                </div>
               </div>
             </div>
           ))}

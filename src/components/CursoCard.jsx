@@ -1,4 +1,5 @@
 import { tituloCurso } from "../services/cursosService";
+import TextoTruncado from "./TextoTruncado";
 
 export default function CursoCard({ curso, onClick, acciones }) {
   const { descripcion, horas, tipo_creador, imagen_url, publicado, version } =
@@ -32,7 +33,11 @@ export default function CursoCard({ curso, onClick, acciones }) {
           )}
         </div>
 
-        <p className="my-2 text-gray-600">{descripcion}</p>
+        <TextoTruncado
+          texto={descripcion}
+          limite={120}
+          className="my-2 text-gray-600"
+        />
 
         {publicado !== undefined && (
           <p className="mb-1 flex items-center gap-2 text-xs">
