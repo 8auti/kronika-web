@@ -214,7 +214,7 @@ export default function PanelCursosAula() {
 
   return (
     <>
-      <main className="mx-auto max-w-7xl p-6">
+      <div className="mx-auto max-w-7xl p-2 sm:p-6">
         <nav className="mb-2 text-sm text-gray-500">
           <Link to="/aulas" className="hover:text-indigo-600">
             Aulas
@@ -248,7 +248,7 @@ export default function PanelCursosAula() {
               </div>
 
               {!mostrarFormulario && !mostrarKronika && (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={abrirKronika}
@@ -329,9 +329,9 @@ export default function PanelCursosAula() {
             )}
 
             {mostrarKronika && (
-              <section className="mb-8 rounded-xl border border-indigo-100 bg-indigo-50/40 p-5">
-                <div className="mb-4 flex items-center justify-between">
-                  <div>
+              <section className="mb-8 rounded-xl border border-indigo-100 bg-indigo-50/40 p-3 sm:p-5">
+                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1 basis-60">
                     <h2 className="text-lg font-semibold">Cursos de Kronika</h2>
                     <p className="text-sm text-gray-600">
                       Al agregar un curso se copia a tu aula con sus unidades
@@ -356,7 +356,7 @@ export default function PanelCursosAula() {
                 )}
 
                 {!cargandoKronika && (
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-4">
                     {cursosKronika.map((curso) => {
                       const agregado = yaAgregados.has(curso.id);
                       return (
@@ -395,7 +395,7 @@ export default function PanelCursosAula() {
             )}
 
             {!cargando && (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-4">
                 {cursos.map((curso) => (
                   <CursoCard
                     key={curso.id}
@@ -427,7 +427,7 @@ export default function PanelCursosAula() {
             )}
           </>
         )}
-      </main>
+      </div>
     </>
   );
 }

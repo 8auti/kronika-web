@@ -124,7 +124,7 @@ export default function PanelAulas() {
 
   return (
     <>
-      <main className="mx-auto max-w-7xl p-6">
+      <div className="mx-auto max-w-7xl p-2 sm:p-6">
         <div className="mb-6 flex items-center justify-between">
           <h1 className="text-3xl font-bold">Aulas</h1>
           {!mostrarFormulario && (
@@ -183,7 +183,7 @@ export default function PanelAulas() {
         )}
 
         {!cargando && (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-4">
             {aulas.map((aula) => (
               <article
                 key={aula.id}
@@ -226,7 +226,7 @@ export default function PanelAulas() {
             ))}
           </div>
         )}
-      </main>
+      </div>
     </>
   );
 }

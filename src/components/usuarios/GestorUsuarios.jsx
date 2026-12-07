@@ -33,7 +33,7 @@ const FORMULARIO_VACIO = {
  * - mostrarInstitucion: (admin) muestra a qué institución pertenece cada
  *   profesor y alumno, y permite asignarla al crear o editar.
  * - eliminarDeInstitucion: en lugar de "Suspender / Reactivar", cada fila
- *   muestra "Eliminar de la institución" (desvincula al usuario de la
+ *   muestra "Remover de la institución" (desvincula al usuario de la
  *   institución, sin borrar su cuenta).
  * Por defecto, suspender / reactivar está disponible para todas las filas.
  */
@@ -266,7 +266,7 @@ export default function GestorUsuarios({
 
   const quitarUsuario = async (u) => {
     const confirmar = window.confirm(
-      `¿Seguro que querés eliminar a ${u.nombre || u.email} de la institución? Dejará de pertenecer a ella.`
+      `¿Seguro que querés remover a ${u.nombre || u.email} de la institución? Dejará de pertenecer a ella.`
     );
 
     if (!confirmar) return;
@@ -277,27 +277,27 @@ export default function GestorUsuarios({
 
       await quitarDeInstitucion(u.uid);
 
-      setMensaje("Usuario eliminado de la institución correctamente.");
+      setMensaje("Usuario removido de la institución correctamente.");
       await cargarUsuarios();
     } catch (error) {
       console.error(error);
-      setError(error.message || "No se pudo eliminar de la institución.");
+      setError(error.message || "No se pudo remover de la institución.");
     }
   };
 
   return (
     <>
-      <main className="mx-auto max-w-7xl p-6">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
+      <div className="mx-auto max-w-7xl p-2 sm:p-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
             <h1 className="text-3xl font-bold">{titulo}</h1>
-            <p className="mt-1 text-gray-500">{descripcion}</p>
+            <p className="mt-1 break-words text-gray-500">{descripcion}</p>
           </div>
 
           <button
             type="button"
             onClick={mostrarFormulario ? cerrarFormulario : abrirCrear}
-            className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+            className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
           >
             {mostrarFormulario ? "Cancelar" : "Nuevo usuario"}
           </button>
@@ -318,7 +318,7 @@ export default function GestorUsuarios({
         {mostrarFormulario && (
           <form
             onSubmit={guardar}
-            className="mb-8 rounded-xl border border-gray-300 bg-white p-6 shadow-sm"
+            className="mb-8 rounded-xl border border-gray-300 bg-white p-4 shadow-sm sm:p-6"
           >
             <h2 className="mb-4 text-xl font-semibold">
               {editando ? "Editar usuario" : "Crear usuario"}
@@ -480,7 +480,7 @@ export default function GestorUsuarios({
             />
           </>
         )}
-      </main>
+      </div>
     </>
   );
 }

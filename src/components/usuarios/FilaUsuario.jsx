@@ -77,12 +77,12 @@ export default function FilaUsuario({
             disabled={esElMismo}
             title={
               esElMismo
-                ? "No podés eliminarte a vos mismo"
+                ? "No podés removerte a vos mismo"
                 : undefined
             }
             className="rounded-lg bg-red-500 px-3 py-2 font-medium text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Eliminar de la institución
+            Remover de la institución
           </button>
         ) : (
           <button

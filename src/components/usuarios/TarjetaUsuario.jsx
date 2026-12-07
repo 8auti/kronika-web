@@ -86,7 +86,7 @@ export default function TarjetaUsuario({
             disabled={esElMismo}
             className="flex-1 rounded-lg bg-red-500 px-3 py-2 text-sm font-medium text-white hover:bg-red-600 disabled:opacity-40"
           >
-            Eliminar de la institución
+            Remover de la institución
           </button>
         ) : (
           <button

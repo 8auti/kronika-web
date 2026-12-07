@@ -93,7 +93,7 @@ function Navbar({ rol }) {
   };
 
   return (
-    <nav className="relative border-b border-gray-200 bg-white shadow-sm">
+    <nav className="relative z-50 border-b border-gray-200 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl items-stretch justify-between px-4 sm:px-6">
         {/* Logo */}
         <Link to="/landing" className="flex items-center py-4 text-2xl font-bold">

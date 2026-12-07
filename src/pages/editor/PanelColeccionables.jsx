@@ -265,7 +265,7 @@ export default function PanelColeccionables() {
       )}
 
       {!cargando && (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-4">
           {items.map((item) => (
             <div
               key={item.id}

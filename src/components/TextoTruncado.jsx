@@ -26,7 +26,7 @@ export default function TextoTruncado({
           }}
           className="mt-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 hover:underline"
         >
-          {expandido ? "Ver menos" : "Ver detalles"}
+          {expandido ? "Ver menos" : "Ver texto completo"}
         </button>
       )}
     </div>

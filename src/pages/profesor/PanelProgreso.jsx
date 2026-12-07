@@ -64,7 +64,7 @@ function VistaAulas() {
       {!cargando && !error && aulas.length === 0 && (
         <p className="text-gray-500">Todavía no creaste ningún aula.</p>
       )}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))] gap-4">
         {aulas.map((aula) => (
           <Link key={aula.id} to={`/progreso/${aula.id}`} className={tarjetaLink}>
             <h3 className="font-semibold">{aula.nombre}</h3>
@@ -155,16 +155,16 @@ function VistaAlumnos({ aulaId }) {
           return (
             <div
               key={alumno.id}
-              className={`${tarjetaLink} flex items-center gap-3`}
+              className={`${tarjetaLink} flex items-center gap-3 overflow-hidden`}
             >
               <Link
                 to={`/progreso/${aulaId}/${alumno.id}`}
-                className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-2"
+                className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2"
               >
-                <div className="min-w-[200px] flex-1">
-                  <p className="font-semibold">{nombreAlumno(alumno)}</p>
+                <div className="min-w-0 flex-1 sm:min-w-[200px]">
+                  <p className="break-words font-semibold">{nombreAlumno(alumno)}</p>
                   {alumno.nombre && alumno.email && (
-                    <p className="text-sm text-gray-500">{alumno.email}</p>
+                    <p className="break-all text-sm text-gray-500">{alumno.email}</p>
                   )}
                 </div>
                 <div className="w-full sm:w-64">
@@ -203,24 +203,30 @@ function FilaNodo({ nodo, hecho }) {
   const completado = Boolean(hecho?.completado);
   const fecha = formatearFecha(hecho?.fecha);
   return (
-    <li className="flex items-center gap-3 py-2">
+    <li className="flex items-start gap-3 py-2">
       {completado ? (
-        <CheckCircle2 className="h-5 w-5 shrink-0 text-green-600" aria-label="Completado" />
+        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" aria-label="Completado" />
       ) : (
-        <Circle className="h-5 w-5 shrink-0 text-gray-300" aria-label="Sin completar" />
+        <Circle className="mt-0.5 h-5 w-5 shrink-0 text-gray-300" aria-label="Sin completar" />
       )}
-      <span className={completado ? "flex-1" : "flex-1 text-gray-500"}>
-        {nodo.titulo || "Nodo sin título"}
-        <span className="ml-2 text-xs text-gray-400">{nodo.tipo}</span>
-      </span>
-      {completado && hecho.estrellas > 0 && (
-        <span className="text-sm text-amber-500" title={`${hecho.estrellas} estrellas`}>
-          {"★".repeat(hecho.estrellas)}
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+        <span
+          className={`min-w-0 flex-1 break-words ${completado ? "" : "text-gray-500"}`}
+        >
+          {nodo.titulo || "Nodo sin título"}
+          <span className="ml-2 text-xs text-gray-400">{nodo.tipo}</span>
         </span>
-      )}
-      <span className="w-24 text-right text-xs text-gray-500">
-        {completado ? fecha ?? "Completado" : "Pendiente"}
-      </span>
+        <div className="flex shrink-0 items-center gap-3">
+          {completado && hecho.estrellas > 0 && (
+            <span className="text-sm text-amber-500" title={`${hecho.estrellas} estrellas`}>
+              {"★".repeat(hecho.estrellas)}
+            </span>
+          )}
+          <span className="text-xs text-gray-500 sm:w-24 sm:text-right">
+            {completado ? fecha ?? "Completado" : "Pendiente"}
+          </span>
+        </div>
+      </div>
     </li>
   );
 }
@@ -244,7 +250,7 @@ function BloqueCurso({ curso, progreso }) {
   return (
     <section className={tarjeta}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">{tituloCurso(curso)}</h2>
+        <h2 className="min-w-0 break-words text-xl font-semibold">{tituloCurso(curso)}</h2>
         <span className="text-sm text-gray-600">
           {r.completados} de {r.total} nodos · {r.porcentaje}%
         </span>
@@ -337,7 +343,7 @@ function VistaAlumno({ aulaId, alumnoId }) {
 export default function PanelProgreso() {
   const { aulaId, alumnoId } = useParams();
   return (
-    <main className="mx-auto max-w-5xl p-6">
+    <div className="mx-auto max-w-5xl p-2 sm:p-6">
       {alumnoId ? (
         <VistaAlumno aulaId={aulaId} alumnoId={alumnoId} />
       ) : aulaId ? (
@@ -345,6 +351,6 @@ export default function PanelProgreso() {
       ) : (
         <VistaAulas />
       )}
-    </main>
+    </div>
   );
 }

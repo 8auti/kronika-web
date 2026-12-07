@@ -67,8 +67,8 @@ export default function CodigoInvitacion({ institucionId }) {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-6 pt-6">
-      <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <section className="mx-auto max-w-7xl px-2 pt-2 sm:px-6 sm:pt-6">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
         <h2 className="text-lg font-semibold text-gray-900">
           Código de invitación
         </h2>
@@ -85,7 +85,7 @@ export default function CodigoInvitacion({ institucionId }) {
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           {(cargando || codigo) && (
-            <span className="rounded-lg bg-indigo-50 px-4 py-2 font-mono text-2xl font-bold tracking-widest text-indigo-700 select-all">
+            <span className="max-w-full break-all rounded-lg bg-indigo-50 px-3 py-2 font-mono text-xl font-bold tracking-widest text-indigo-700 select-all sm:px-4 sm:text-2xl">
               {cargando ? "········" : codigo}
             </span>
           )}

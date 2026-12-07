@@ -223,7 +223,7 @@ export default function PanelCursos() {
         )}
 
         {!cargando && (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-4">
             {cursos.map((curso) => (
               <CursoCard
                 key={curso.id}

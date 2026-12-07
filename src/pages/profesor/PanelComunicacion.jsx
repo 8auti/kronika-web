@@ -28,7 +28,7 @@ export default function PanelComunicacion() {
   }, [usuario.uid]);
 
   return (
-    <main className="mx-auto max-w-7xl p-6">
+    <div className="mx-auto max-w-7xl p-2 sm:p-6">
       <h1 className="text-3xl font-bold">Comunicación</h1>
       <p className="mb-6 mt-1 text-sm text-gray-500">
         Elegí el aula cuyo foro de consultas querés abrir.
@@ -44,7 +44,7 @@ export default function PanelComunicacion() {
         </p>
       )}
 
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-4">
         {aulas.map((aula) => (
           <article
             key={aula.id}
@@ -64,6 +64,6 @@ export default function PanelComunicacion() {
           </article>
         ))}
       </div>
-    </main>
+    </div>
   );
 }
