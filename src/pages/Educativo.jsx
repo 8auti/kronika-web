@@ -111,7 +111,7 @@ function Herramientas() {
 
   return (
     <SeccionColor>
-      <section className="mx-auto mt-40 max-w-6xl items-center">
+      <section className="mx-auto mt-40 max-w-6xl items-center overflow-x-clip px-6">
         <Titulo>
           Herramientas para los profesores
         </Titulo>
@@ -371,7 +371,7 @@ function CtaFinal() {
 export default function Educativo() {
   return (
     <>
-      <main className="overflow-x-hidden bg-white text-gray-900">
+      <main className="overflow-x-clip bg-white text-gray-900">
         <Hero />
         <Beneficios/>
         <Herramientas/>
