@@ -32,7 +32,7 @@ Las **Cloud Functions** (Node.js) resuelven la lógica sensible y viven en otro 
 
 ## Requisitos previos
 
-- Node.js LTS y npm. Vite 8 exige una versión reciente de Node: verificá el mínimo en la [documentación de Vite](https://vite.dev/guide/) y completá acá la versión que usa el equipo.
+- Node.js 24 (el proyecto se desarrolló con la versión 24.21.0) y npm. Vite 8 exige una versión reciente de Node, así que no uses una versión anterior a la que usa el equipo.
 - Acceso al proyecto de Firebase de Kronika (o un proyecto propio, ver [Entorno local](#entorno-local))
 - Firebase CLI, solo si vas a usar el emulador o desplegar: `npm install -g firebase-tools`
 
@@ -42,26 +42,10 @@ Las **Cloud Functions** (Node.js) resuelven la lógica sensible y viven en otro 
 git clone <URL-del-repositorio>
 cd <carpeta-del-repositorio>
 npm install
-cp .env.example .env     # completar con los datos de tu proyecto de Firebase
 npm run dev
 ```
 
 La app queda disponible en `http://localhost:5173` (puerto por defecto de Vite).
-
-### Variables de entorno
-
-Vite solo expone las variables que empiezan con `VITE_`. Los nombres de abajo son los habituales de la configuración web de Firebase; ajustalos si el código usa otros.
-
-```env
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
-```
-
-No subas el archivo `.env` al repositorio.
 
 ## Scripts
 
@@ -72,10 +56,9 @@ No subas el archivo `.env` al repositorio.
 | `npm run preview` | Sirve localmente el build de producción |
 | `npm run lint` | Revisa el código con oxlint |
 
-El proyecto no define un script de pruebas automatizadas.
-
 ## Estructura del proyecto
 
+```text
 src/
   auth/          autenticación y control de acceso por rol
   components/    componentes reutilizables
@@ -88,6 +71,9 @@ src/
   firebase.js    inicialización de Firebase
   index.css      estilos globales (Tailwind)
   main.jsx       punto de entrada
+```
+
+Las descripciones de `auth`, `config` y `data` son una suposición a partir de los nombres de las carpetas: ajustalas si hacen otra cosa.
 
 ## Entorno local
 
@@ -97,7 +83,7 @@ Para no trabajar sobre datos reales, usá el emulador de Firebase:
 firebase emulators:start
 ```
 
-Con el emulador podés probar Authentication, Firestore y las Cloud Functions, y correr las pruebas de reglas de seguridad. Si el código no apunta al emulador en modo desarrollo, hay que conectarlo (`connectAuthEmulator`, `connectFirestoreEmulator`, `connectFunctionsEmulator`).
+Con el emulador podés probar Authentication, Firestore y las Cloud Functions, y correr las pruebas de reglas de seguridad. Si `src/firebase.js` no apunta al emulador en modo desarrollo, hay que conectarlo ahí (`connectAuthEmulator`, `connectFirestoreEmulator`, `connectFunctionsEmulator`).
 
 Las cuentas de prueba (administrador, editor, institución y profesor) se entregan por separado. No las incluyas en este repositorio.
 
@@ -134,16 +120,25 @@ Los casos de prueba funcionales del panel están en `Casos de prueba Kronika_.xl
 
 ## Despliegue
 
-1. Generar el build: `npm run build`
-2. Publicar el contenido de `dist/` en el hosting elegido (por ejemplo Firebase Hosting: `firebase deploy --only hosting`)
-3. Verificar que las variables de entorno apunten al proyecto de Firebase correcto
+El panel se publica en **Firebase Hosting**.
+
+1. Iniciar sesión con la cuenta que tiene acceso al proyecto: `firebase login`
+2. Generar el build: `npm run build` (crea la carpeta `dist/`)
+3. Publicar: `firebase deploy --only hosting`
+4. Verificar que las variables de entorno apunten al proyecto de Firebase correcto antes de compilar
+
+La primera vez, si el repositorio no tiene `firebase.json`, ejecutá `firebase init hosting` y elegí `dist` como carpeta pública y «sí» a la opción de aplicación de una sola página (necesaria para React Router). Firebase Hosting sirve el sitio por HTTPS.
 
 ## Documentación relacionada
 
-Requisitos del sistema, propuesta de proyecto, análisis de viabilidad, diagramas, esquema de Firebase, casos de prueba y manual de usuario del panel.
+La documentación del proyecto (requisitos del sistema, propuesta, análisis de viabilidad, diagramas, esquema de Firebase, casos de prueba y manual de usuario del panel) es de acceso restringido. Se comparte con quienes evalúan el trabajo en la instancia de la tesis.
 
 ## Equipo
 
 - Bautista Silva — app móvil
 - Manuel Figna — Cloud Functions y base de datos
 - Franco Yañuk — panel web
+
+## Licencia
+
+Este proyecto no tiene licencia. Es un trabajo académico y no se autoriza su uso, copia ni distribución sin permiso del equipo.
