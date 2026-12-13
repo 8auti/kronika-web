@@ -17,14 +17,22 @@ Los usuarios con rol **usuario** y **alumno** no tienen acceso al panel: usan la
 
 ## Stack
 
-- **React** con **Vite** (JavaScript)
-- **Tailwind CSS**
-- **Firebase**: Authentication, Firestore y Storage (iconos e imágenes)
-- **Cloud Functions** (Node.js) para la lógica sensible; el panel las consume pero no las contiene
+| Tecnología | Uso |
+| --- | --- |
+| **React 19** | Interfaz |
+| **Vite 8** (con `@vitejs/plugin-react`) | Servidor de desarrollo y build |
+| **Tailwind CSS 4** (con `@tailwindcss/vite`) | Estilos |
+| **React Router 7** (`react-router-dom`) | Navegación entre pantallas |
+| **Recharts** | Gráficos de métricas y reportes |
+| **Lucide React** | Íconos |
+| **Firebase 12** | Authentication, Firestore, Storage y llamadas a Cloud Functions |
+| **oxlint** | Análisis estático del código |
+
+Las **Cloud Functions** (Node.js) resuelven la lógica sensible y viven en otro repositorio; el panel las consume pero no las contiene.
 
 ## Requisitos previos
 
-- Node.js LTS y npm (completar con la versión usada en el equipo)
+- Node.js LTS y npm. Vite 8 exige una versión reciente de Node: verificá el mínimo en la [documentación de Vite](https://vite.dev/guide/) y completá acá la versión que usa el equipo.
 - Acceso al proyecto de Firebase de Kronika (o un proyecto propio, ver [Entorno local](#entorno-local))
 - Firebase CLI, solo si vas a usar el emulador o desplegar: `npm install -g firebase-tools`
 
@@ -57,14 +65,14 @@ No subas el archivo `.env` al repositorio.
 
 ## Scripts
 
-Completar o corregir según el `package.json`.
-
 | Comando | Descripción |
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo con recarga en caliente |
 | `npm run build` | Compila para producción en `dist/` |
 | `npm run preview` | Sirve localmente el build de producción |
-| `npm run lint` | Revisa el código con ESLint |
+| `npm run lint` | Revisa el código con oxlint |
+
+El proyecto no define un script de pruebas automatizadas.
 
 ## Estructura del proyecto
 
@@ -120,7 +128,7 @@ El detalle está en el esquema de Firebase de la documentación del proyecto.
 
 ## Pruebas
 
-Los casos de prueba funcionales del panel están en `Casos de prueba Kronika_.xlsx` (hoja **Web**) dentro de la documentación del proyecto. Completar acá cómo se ejecutan las pruebas automatizadas, si las hay.
+Los casos de prueba funcionales del panel están en `Casos de prueba Kronika_.xlsx` (hoja **Web**) dentro de la documentación del proyecto. El panel no tiene pruebas automatizadas propias: las verificaciones se hacen manualmente con esos casos. Antes de entregar, corré `npm run lint` y `npm run build` para detectar errores.
 
 ## Despliegue
 
@@ -139,7 +147,3 @@ Requisitos del sistema, propuesta de proyecto, análisis de viabilidad, diagrama
 - Bautista Silva — app móvil
 - Manuel Figna — Cloud Functions y base de datos
 - Franco Yañuk — panel web
-
-## Licencia
-
-Completar.
