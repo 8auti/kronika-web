@@ -76,16 +76,18 @@ El proyecto no define un script de pruebas automatizadas.
 
 ## Estructura del proyecto
 
-Completar con la estructura real. Ejemplo orientativo:
-
-```text
 src/
+  auth/          autenticación y control de acceso por rol
   components/    componentes reutilizables
+  config/        configuración de la aplicación
+  data/          datos y constantes de la aplicación
   pages/         pantallas por módulo (cursos, aulas, usuarios, métricas…)
-  services/      acceso a Firebase y llamadas a Cloud Functions
-  hooks/         hooks de autenticación y datos
-  utils/         validaciones y utilidades
-```
+  services/      acceso a Firestore, Storage y Cloud Functions
+  utils/         validaciones y funciones de apoyo
+  App.jsx        rutas y estructura principal
+  firebase.js    inicialización de Firebase
+  index.css      estilos globales (Tailwind)
+  main.jsx       punto de entrada
 
 ## Entorno local
 
@@ -132,15 +134,13 @@ Los casos de prueba funcionales del panel están en `Casos de prueba Kronika_.xl
 
 ## Despliegue
 
-Completar con el procedimiento real. En términos generales:
-
 1. Generar el build: `npm run build`
 2. Publicar el contenido de `dist/` en el hosting elegido (por ejemplo Firebase Hosting: `firebase deploy --only hosting`)
 3. Verificar que las variables de entorno apunten al proyecto de Firebase correcto
 
 ## Documentación relacionada
 
-Requisitos del sistema, propuesta de proyecto, análisis de viabilidad, diagramas, esquema de Firebase, casos de prueba y manual de usuario del panel. Completar con el enlace a la carpeta compartida.
+Requisitos del sistema, propuesta de proyecto, análisis de viabilidad, diagramas, esquema de Firebase, casos de prueba y manual de usuario del panel.
 
 ## Equipo
 
