@@ -27,8 +27,9 @@ export const ROLES_INSTITUCION = ["profesor", "alumno"];
 // Roles que el admin puede crear (los alumnos los crea cada institución)
 export const ROLES_ADMIN = ROLES;
 
-// Roles cuyas filas puede editar el admin (incluye alumnos ya existentes)
-export const ROLES_ADMIN_EDITABLES = [...ROLES, "alumno"];
+// Roles cuyas filas puede editar el admin (y a los que puede cambiar el rol).
+// Tiene que coincidir con las reglas de Firestore: el admin NO edita admins ni alumnos.
+export const ROLES_ADMIN_EDITABLES = ["usuario", "profesor", "editor", "institucion"];
 
 // Roles que pueden iniciar sesión en la web
 export const ROLES_CON_ACCESO = ROLES;
