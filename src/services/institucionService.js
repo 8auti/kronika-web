@@ -50,7 +50,7 @@ export async function desactivarCodigoInstitucion(codigo) {
   return res.data;
 }
 
-/** Profesor o alumno: se une a una institución con su código. */
+/** Profesor (web) o alumno (app móvil): se une con el código; el rol es el de su cuenta. */
 export async function unirseInstitucion(codigo) {
   const res = await httpsCallable(functions, "unirseInstitucion")({ codigo });
   // La Function devuelve institucionNombre; el modal lee "nombre"
