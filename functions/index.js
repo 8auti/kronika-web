@@ -821,6 +821,7 @@ exports.generarCodigoInstitucion = onCall(async (request) => {
 });
 
 // Entrada: { codigo: "AB3K9Q" }   Salida: { ok: true }
+// Borra el código: deja de existir en la base de datos (quienes ya se unieron siguen).
 exports.desactivarCodigoInstitucion = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Iniciá sesión.");
   const uid = request.auth.uid;
@@ -832,7 +833,7 @@ exports.desactivarCodigoInstitucion = onCall(async (request) => {
   if (!snap.exists || snap.get("institucionId") !== uid) {
     throw new HttpsError("not-found", "Ese código no existe o no es de tu institución.");
   }
-  await ref.update({ activo: false });
+  await ref.delete();
   return { ok: true };
 });
 
