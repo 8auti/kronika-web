@@ -33,9 +33,8 @@ function Navbar({ rol }) {
   const { pathname } = useLocation();
   const { usuario } = useAuth();
 
-  // Profesor (sin institución) y usuario pueden unirse con un código
-  const puedeUnirse =
-    rol === "usuario" || (rol === "profesor" && !usuario?.institucionId);
+    // Profesor (sin institución) y usuario pueden unirse con un código
+  const puedeUnirse = rol === "usuario" || (rol === "profesor" && !usuario?.institucionId);
   const [modalInstitucion, setModalInstitucion] = useState(false);
 
   const itemsRef = useRef({});

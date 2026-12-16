@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../auth/useAuth";
 import { unirseInstitucion } from "../../services/institucionService";
 
-// Modal para ingresar el código de una institución (profesor / usuario).
-// Un "usuario" que se une pasa a ser alumno.
+// Modal para ingresar el código de una institución (profesor, desde la web).
+// El rol no se elige: la Function usa el de la cuenta.
+const FORMATO_CODIGO = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
+
 export default function UnirseInstitucion({ onCerrar }) {
-  const { rol, recargarPerfil } = useAuth();
+  const { recargarPerfil } = useAuth();
 
   const [codigo, setCodigo] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -21,14 +23,18 @@ export default function UnirseInstitucion({ onCerrar }) {
 
   const enviar = async (e) => {
     e.preventDefault();
-    if (!codigo.trim()) return;
+    const limpio = codigo.trim().toUpperCase();
+    if (!FORMATO_CODIGO.test(limpio)) {
+      setError("El código tiene 6 caracteres (letras y números, sin 0, O, 1, I ni L).");
+      return;
+    }
 
     try {
       setEnviando(true);
       setError("");
-      const res = await unirseInstitucion(codigo);
+      const res = await unirseInstitucion(limpio);
       setResultado(res);
-      // Refresca el perfil: si era "usuario" ahora figura como "alumno"
+      // Refresca el perfil para que figure la institución (y se oculte el botón)
       await recargarPerfil();
     } catch (err) {
       console.error(err);
@@ -60,12 +66,8 @@ export default function UnirseInstitucion({ onCerrar }) {
         {resultado ? (
           <>
             <p className="mt-3 text-gray-700">
-              {resultado.yaEraMiembro
-                ? "Ya formabas parte de "
-                : "Te uniste a "}
+              Te uniste a{" "}
               <strong>{resultado.nombre || "la institución"}</strong>.
-              {resultado.rol === "alumno" && !resultado.yaEraMiembro &&
-                " Tu cuenta ahora es de alumno."}
             </p>
             <button
               type="button"
@@ -78,8 +80,7 @@ export default function UnirseInstitucion({ onCerrar }) {
         ) : (
           <form onSubmit={enviar}>
             <p className="mt-1 text-sm text-gray-500">
-              Pedile el código a tu institución.
-              {rol === "usuario" && " Al unirte, tu cuenta pasará a ser de alumno."}
+              Pedile el código de 6 caracteres a tu institución.
             </p>
 
             {error && (
@@ -92,7 +93,7 @@ export default function UnirseInstitucion({ onCerrar }) {
               type="text"
               value={codigo}
               onChange={(e) => setCodigo(e.target.value.toUpperCase())}
-              maxLength={40}
+              maxLength={6}
               autoFocus
               autoComplete="off"
               spellCheck={false}
@@ -111,7 +112,7 @@ export default function UnirseInstitucion({ onCerrar }) {
               </button>
               <button
                 type="submit"
-                disabled={enviando || !codigo.trim()}
+                disabled={enviando || codigo.trim().length !== 6}
                 className="flex-1 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {enviando ? "Uniéndome…" : "Unirme"}
