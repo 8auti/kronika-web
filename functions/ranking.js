@@ -73,15 +73,14 @@ exports.obtenerRanking = onCall(async (request) => {
     consultaLiga(liga).where("puntos_liga_semana", ">", misPuntos).count().get(),
   ]);
 
-  // Empates: mismos puntos = misma posición
-  let posicion = 0;
-  let anterior = null;
+  // Puestos únicos (1, 2, 3, 4, 5...): si hay empate de puntos, el orden lo da Firestore de forma estable
+  // (mismo orden en la lista, en "tu puesto" y en el cierre semanal).
   const participantes = top.docs.map((d, i) => {
     const u = d.data();
     const puntos = Number(u.puntos_liga_semana) || 0;
-    if (puntos !== anterior) { posicion = i + 1; anterior = puntos; }
     return {
-      posicion,
+      uid: d.id,   // para abrir el perfil público del jugador (ver obtenerPerfilPublico)
+      posicion: i + 1,
       nombre: primerNombre(u.nombre),
       fotoUrl: u.foto_url || "",
       puntos,
@@ -89,8 +88,11 @@ exports.obtenerRanking = onCall(async (request) => {
     };
   });
 
+  // Si estoy en la lista uso su puesto (así coincide con la fila); si no, quedo después de los que tienen más puntos
+  const miIndice = participantes.findIndex((p) => p.esYo);
   const yo = {
-    posicion: mejores.data().count + 1,
+    uid,
+    posicion: miIndice >= 0 ? miIndice + 1 : mejores.data().count + 1,
     nombre: primerNombre(user.nombre),
     fotoUrl: user.foto_url || "",
     puntos: misPuntos,
@@ -98,6 +100,45 @@ exports.obtenerRanking = onCall(async (request) => {
   };
 
   return { liga, terminaEn: finDeSemanaMs(new Date()), participantes, yo };
+});
+
+// ---------------------------------------------------------------------
+// Perfil público de otro jugador (al tocarlo en el ranking).
+// Devuelve solo lo que se puede mostrar: primer nombre, foto, liga, nivel, racha, puntos de la semana
+// y si es Premium (para el banner). Nunca correo ni datos privados.
+// OJO: si en tus documentos los campos se llaman distinto (xp, racha, plan), ajustá los de abajo.
+// ---------------------------------------------------------------------
+const XP_POR_NIVEL = 800; // el mismo valor que usa la app en el perfil
+
+exports.obtenerPerfilPublico = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Iniciá sesión.");
+
+  const quien = await db.doc(`users/${request.auth.uid}`).get();
+  if (!quien.exists || quien.data().estado === "suspendido" || quien.data().activo === false) {
+    throw new HttpsError("permission-denied", "Cuenta no habilitada.");
+  }
+
+  const uid = request.data && request.data.uid;
+  if (typeof uid !== "string" || uid.length === 0 || uid.length > 128) {
+    throw new HttpsError("invalid-argument", "Falta el jugador.");
+  }
+
+  const snap = await db.doc(`users/${uid}`).get();
+  const u = snap.exists ? snap.data() : null;
+  // Solo se ven jugadores comunes y activos (no profesores, admins ni cuentas suspendidas)
+  if (!u || u.rol !== "usuario" || u.estado === "suspendido" || u.activo === false) {
+    throw new HttpsError("not-found", "Jugador no encontrado.");
+  }
+
+  return {
+    nombre: primerNombre(u.nombre),
+    fotoUrl: u.foto_url || "",
+    liga: LIGAS.includes(u.liga) ? u.liga : LIGAS[0],
+    puntos: Number(u.puntos_liga_semana) || 0,
+    racha: Number(u.racha) || 0,
+    nivel: Math.floor((Number(u.xp) || 0) / XP_POR_NIVEL) + 1,
+    premium: u.plan === "premium",
+  };
 });
 
 // ---------------------------------------------------------------------
@@ -122,6 +163,7 @@ exports.cerrarSemanaLiga = onSchedule({ schedule: "0 0 * * 1", timeZone: ZONA },
       .where("puntos_liga_semana", ">", 0)
       .orderBy("puntos_liga_semana", "desc")
       .get();
+    // Mismo orden que se muestra en la app: suben los que aparecen en los primeros ASCIENDEN puestos.
     q.docs.forEach((d, idx) => {
       const cambios = { puntos_liga_semana: 0 };
       if (siguiente && idx < ASCIENDEN) cambios.liga = siguiente;

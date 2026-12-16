@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { MoveUpRight } from "lucide-react"
+import { MoveUpRight, ChevronLeft, ChevronRight } from "lucide-react"
 
 import Ola from "../components/Ola";
 import Footer from "../components/Footer";
@@ -33,8 +33,6 @@ const CURSOS = [
   { nombre: "Egipto Antiguo", estado: "Pronto", img: IMG.cursos.egipto },
   { nombre: "Filosofía Griega", estado: "Pronto", img: IMG.cursos.filosofia },
 ];
-
-const TEMAS = ["Mitología", "Filosofía", "Roma", "Egipto"];
 
 function Titulo({ children, className = "" }) {
   return (
@@ -171,55 +169,6 @@ function Pasos() {
   );
 }
 
-function Cursos() {
-  return (
-    // flex-1: la sección ocupa toda la pantalla, así el azul llega hasta abajo
-    <section className="flex flex-1 flex-col">
-      <Ola className="text-azul" />
-      <div className="flex flex-1 flex-col justify-center bg-azul pb-4 pt-6">
-        <div className="mx-auto w-full max-w-6xl px-6 py-10">
-          <div className="flex items-baseline justify-between gap-4">
-            <Titulo className="text-white">Que puedes Aprender</Titulo>
-            <span className="text-sm font-semibold text-white">
-              Y mas Cursos En camino
-            </span>
-          </div>
-
-          <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {CURSOS.map((curso, i) => (
-              <Reveal as="li" dir="zoom" delay={i * 110} key={curso.nombre}>
-                <div className="group overflow-hidden rounded-xl bg-white p-1.5">
-                  <div className="overflow-hidden rounded-lg">
-                    <img
-                      src={curso.img}
-                      alt=""
-                      className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-110 motion-reduce:transition-none"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 px-2 pb-2 pt-2.5">
-                    <span className="text-xs font-bold text-gray-900">
-                      {curso.nombre}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                        curso.estado === "Pronto"
-                          ? "bg-violeta-claro text-violeta"
-                          : "latido bg-azul-claro text-azul"
-                      }`}
-                    >
-                      {curso.estado}
-                    </span>
-                  </div>
-                </div>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Racha() {
   return (
     <section className="mx-auto grid w-full max-w-6xl items-center gap-8 px-6 py-10 md:grid-cols-2">
@@ -245,34 +194,76 @@ function Racha() {
   );
 }
 
-function Temas() {
+function Cursos() {
+  const listaRef = useRef(null);
+
+  const mover = (dir) => {
+    const el = listaRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+
   return (
-    <section className="mx-auto grid w-full max-w-6xl items-center gap-8 px-6 py-10 md:grid-cols-2">
-      <Reveal dir="left">
-        <img
-          src={IMG.temas}
-          alt="Isla flotante con Templo Griego, Piramide, Barco y Locomotora"
-          className="flota mx-auto max-h-[40dvh] w-full max-w-sm rounded-xl object-contain md:max-h-[60dvh]"
-        />
-      </Reveal>
-      <div>
-        <Reveal dir="right">
-          <Titulo className="text-naranja">Gran variedad de temas</Titulo>
+    <section className="w-full">
+      <div className="mx-auto flex w-full max-w-6xl items-end justify-between gap-4 px-6">
+        <Reveal dir="left">
+          <Titulo className="text-naranja">Elige tu época</Titulo>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-gray-600">
-            Desde dioses y héroes hasta imperios y filósofos: elige la época que
-            más te guste y avanza a tu ritmo.
+            Desde dioses y héroes hasta imperios y filósofos. Avanza a tu ritmo.
           </p>
         </Reveal>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {TEMAS.map((tema, i) => (
-            <Reveal as="li" dir="zoom" delay={300 + i * 100} key={tema}>
-              <span className="inline-block rounded-full bg-azul-claro px-3 py-1 text-xs font-semibold text-azul">
-                {tema}
-              </span>
-            </Reveal>
+
+        {/* Flechas solo en desktop: con mouse no hay swipe */}
+        <div className="hidden gap-2 md:flex">
+          {[
+            { dir: -1, Icono: ChevronLeft, label: "Anterior" },
+            { dir: 1, Icono: ChevronRight, label: "Siguiente" },
+          ].map(({ dir, Icono, label }) => (
+            <button
+              key={label}
+              onClick={() => mover(dir)}
+              aria-label={label}
+              className="grid size-11 place-items-center rounded-full border border-gray-200 text-gray-700 transition hover:bg-gray-100 active:scale-95"
+            >
+              <Icono className="size-5" aria-hidden="true" />
+            </button>
           ))}
-        </ul>
+        </div>
       </div>
+
+      <ul
+        ref={listaRef}
+        className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-6 px-6 pb-4
+                   [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
+                   md:px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]
+                   md:scroll-px-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))]"
+      >
+        {CURSOS.map((curso, i) => {
+          const proximo = curso.estado === "Pronto";
+          return (
+            <Reveal as="li" dir="zoom" delay={i * 100} key={curso.nombre}
+              className="w-[72%] shrink-0 snap-start sm:w-64 md:w-72">
+              <article className={`group overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 ${proximo ? "opacity-70" : ""}`}>
+                <div className="overflow-hidden rounded-xl">
+                  <img
+                    src={curso.img}
+                    alt=""
+                    className={`aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-110 motion-reduce:transition-none ${proximo ? "grayscale" : ""}`}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 px-2 pb-2 pt-3">
+                  <h3 className="font-display text-base font-bold text-gray-900">{curso.nombre}</h3>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    proximo ? "bg-violeta-claro text-violeta" : "bg-azul-claro text-azul"
+                  }`}>
+                    {curso.estado}
+                  </span>
+                </div>
+              </article>
+            </Reveal>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -424,10 +415,6 @@ export default function Landing() {
 
       <Pantalla>
         <Racha />
-      </Pantalla>
-
-      <Pantalla>
-        <Temas />
       </Pantalla>
 
       <Pantalla>
