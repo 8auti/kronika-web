@@ -2,9 +2,38 @@ import { useEffect, useState } from "react";
 import { Check, Copy, RefreshCw } from "lucide-react";
 
 import {
-  getCodigoInvitacion,
-  regenerarCodigoInstitucion,
+  desactivarCodigoInstitucion,
+  generarCodigoInstitucion,
+  listarCodigosInstitucion,
 } from "../../services/institucionService";
+
+// Código vigente = el activo más reciente (la lista ya viene ordenada)
+async function getCodigoActivo(uid) {
+  const lista = await listarCodigosInstitucion(uid);
+  return lista.find((c) => c.activo)?.codigo ?? null;
+}
+
+// Una sola carga a la vez por institución, para que el doble montaje de React
+// no genere códigos repetidos.
+const cargasEnCurso = new Map();
+function cargarCodigo(uid) {
+  if (!cargasEnCurso.has(uid)) {
+    const tarea = (async () =>
+      (await getCodigoActivo(uid)) ?? (await generarCodigoInstitucion()))()
+      .finally(() => cargasEnCurso.delete(uid));
+    cargasEnCurso.set(uid, tarea);
+  }
+  return cargasEnCurso.get(uid);
+}
+
+// "Nuevo código": se crea el nuevo y recién después se anula el anterior,
+// así la institución nunca se queda sin código si algo falla en el medio.
+async function reemplazarCodigo(uid) {
+  const anterior = await getCodigoActivo(uid);
+  const nuevo = await generarCodigoInstitucion();
+  if (anterior) await desactivarCodigoInstitucion(anterior);
+  return nuevo;
+}
 
 // Tarjeta del panel de la institución: muestra el código de invitación y
 // permite generar uno nuevo (el anterior deja de funcionar).
@@ -20,9 +49,8 @@ export default function CodigoInvitacion({ institucionId }) {
 
     (async () => {
       try {
-        let actual = await getCodigoInvitacion(institucionId);
-        // Instituciones que existían antes de esta función: se les crea el primero
-        if (!actual) actual = await regenerarCodigoInstitucion();
+        // Si todavía no tiene un código activo, se le crea el primero
+        const actual = await cargarCodigo(institucionId);
         if (activo) setCodigo(actual);
       } catch (e) {
         console.error(e);
@@ -57,7 +85,7 @@ export default function CodigoInvitacion({ institucionId }) {
     try {
       setRegenerando(true);
       setError("");
-      setCodigo(await regenerarCodigoInstitucion());
+      setCodigo(await reemplazarCodigo(institucionId));
     } catch (e) {
       console.error(e);
       setError(e.message || "No se pudo generar un código nuevo.");
