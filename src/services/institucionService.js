@@ -56,3 +56,15 @@ export async function unirseInstitucion(codigo) {
   // La Function devuelve institucionNombre; el modal lee "nombre"
   return { ...res.data, nombre: res.data.institucionNombre ?? "" };
 }
+
+/** Nombre de la institución a la que pertenece la cuenta (profesor o alumno). */
+export async function obtenerMiInstitucion() {
+  const res = await httpsCallable(functions, "obtenerMiInstitucion")();
+  return res.data; // { institucionId, nombre }
+}
+
+/** Profesor o alumno abandonan su institución. */
+export async function abandonarInstitucion() {
+  const res = await httpsCallable(functions, "abandonarInstitucion")();
+  return res.data;
+}

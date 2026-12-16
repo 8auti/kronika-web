@@ -7,6 +7,7 @@ import { menuPorRol } from "../config/menuPorRol";
 import { menuGlobal } from "../config/menuGlobal";
 import { useAuth } from "../auth/useAuth";
 import UnirseInstitucion from "./institucion/UnirseInstitucion";
+import InstitucionActual from "./institucion/InstitucionActual";
 
 // El menú completo vive en el sidebar; el navbar solo da acceso al dashboard
 const opcionesPorRol = Object.fromEntries(
@@ -33,7 +34,8 @@ function Navbar({ rol }) {
   const { pathname } = useLocation();
   const { usuario } = useAuth();
 
-    // Profesor (sin institución) y usuario pueden unirse con un código
+  // Profesor (sin institución) y usuario pueden unirse con un código.
+  // Un alumno que abandona su institución vuelve a ser usuario, así que también lo ve.
   const puedeUnirse = rol === "usuario" || (rol === "profesor" && !usuario?.institucionId);
   const [modalInstitucion, setModalInstitucion] = useState(false);
 
@@ -159,6 +161,8 @@ function Navbar({ rol }) {
                     Unirme a una institución
                   </button>
                 )}
+                {/* Nombre de la institución (profesor o alumno unidos); abre la opción de abandonarla */}
+                <InstitucionActual />
                 <span className="rounded-full bg-indigo-100 px-3 py-1 text-sm font-medium capitalize text-indigo-700">
                   {rol}
                 </span>
@@ -251,6 +255,11 @@ function Navbar({ rol }) {
                 Unirme a una institución
               </button>
             )}
+
+            {/* Institución actual (el componente no muestra nada si no hay institución) */}
+            <div className="px-3 py-2">
+              <InstitucionActual className="max-w-full" />
+            </div>
 
             <div
               className={`flex items-center justify-between gap-3 pt-3 ${
