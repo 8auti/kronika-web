@@ -1,20 +1,18 @@
 // =====================================================================
 // RANKING / LIGAS
-// Se carga desde index.js con:  Object.assign(exports, require("./ranking"));
-// (esa línea va AL FINAL de index.js, después de setGlobalOptions, para que tome la región)
+// Se carga desde index.js. La región y la inicialización vienen de admin.js.
 // =====================================================================
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
-const { getFirestore } = require("firebase-admin/firestore");
 
-const db = getFirestore();
+const { db } = require("./admin");
+const { ZONA, PLAN_ILIMITADO } = require("./config");
 
 // ---- Ajustes que el equipo puede tocar ----
 const LIGAS = ["bronce", "plata", "oro", "platino", "diamante"]; // de menor a mayor
 const TOP_RANKING = 50;      // cuántos participantes se muestran
 const ASCIENDEN = 3;         // cuántos suben de liga al cerrar la semana
-const ZONA = "America/Argentina/Buenos_Aires";
 // Argentina no tiene horario de verano: la medianoche local es siempre 03:00 UTC.
 const OFFSET_UTC_HORAS = 3;
 // La semana cierra el lunes a las 00:00 (hora argentina). Si lo cambiás, cambiá también el cron de abajo.
@@ -135,9 +133,9 @@ exports.obtenerPerfilPublico = onCall(async (request) => {
     fotoUrl: u.foto_url || "",
     liga: LIGAS.includes(u.liga) ? u.liga : LIGAS[0],
     puntos: Number(u.puntos_liga_semana) || 0,
-    racha: Number(u.racha) || 0,
+    racha: Number(u.racha_dias ?? u.racha) || 0, // completarNodo la guarda en racha_dias
     nivel: Math.floor((Number(u.xp) || 0) / XP_POR_NIVEL) + 1,
-    premium: u.plan === "premium",
+    premium: u.plan === PLAN_ILIMITADO,
   };
 });
 

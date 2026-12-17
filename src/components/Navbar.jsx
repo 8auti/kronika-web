@@ -35,8 +35,7 @@ function Navbar({ rol }) {
   const { usuario } = useAuth();
 
   // Profesor (sin institución) y usuario pueden unirse con un código.
-  // Un alumno que abandona su institución vuelve a ser usuario, así que también lo ve.
-  const puedeUnirse = rol === "alumno" || (rol === "profesor" && !usuario?.institucionId);
+  const puedeUnirse = (rol === "alumno" && !usuario?.institucionId) || (rol === "profesor" && !usuario?.institucionId);
   const [modalInstitucion, setModalInstitucion] = useState(false);
 
   const itemsRef = useRef({});

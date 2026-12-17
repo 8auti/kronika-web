@@ -100,7 +100,7 @@ export default function InstitucionActual({ className = "" }) {
               Estás unido a esta institución. Si la abandonás, dejás de formar parte
               de ella y para volver vas a necesitar un código nuevo.
               {usuario?.rol === "alumno" &&
-                " Tu cuenta pasará a ser individual y te sacaremos de las aulas en las que estás inscripto."}
+                " Te sacaremos de las aulas en las que estás inscripto."}
             </p>
 
             {error && (

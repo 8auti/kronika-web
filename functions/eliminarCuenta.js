@@ -1,20 +1,19 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const admin = require("firebase-admin");
-if (!admin.apps.length) admin.initializeApp();
+const { getAuth } = require("firebase-admin/auth");
+
+const { db } = require("./admin");
 
 // Roles que usan la app y pueden borrar su cuenta desde ahí. Profesores, instituciones, editores y
 // admins tienen aulas y contenido a su cargo: esas cuentas se dan de baja desde el panel.
 const ROLES_QUE_PUEDEN_BORRARSE = ["usuario", "alumno"];
 
-exports.eliminarCuenta = onCall({ region: "southamerica-east1" }, async (request) => {
+exports.eliminarCuenta = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Iniciá sesión.");
   const uid = request.auth.uid;
 
   // Exige un inicio de sesión reciente (la app reautentica justo antes de llamar)
   const hace = Date.now() / 1000 - request.auth.token.auth_time;
   if (hace > 300) throw new HttpsError("failed-precondition", "Volvé a iniciar sesión para continuar.");
-
-  const db = admin.firestore();
 
   const perfil = await db.collection("users").doc(uid).get();
   const rol = perfil.exists ? perfil.get("rol") : null;
@@ -45,6 +44,6 @@ exports.eliminarCuenta = onCall({ region: "southamerica-east1" }, async (request
   await db.recursiveDelete(db.collection("users").doc(uid));
 
   // 5) Por último el usuario de Auth (si algo falla antes, la persona puede reintentar)
-  await admin.auth().deleteUser(uid);
+  await getAuth().deleteUser(uid);
   return { ok: true };
 });
