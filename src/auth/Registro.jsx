@@ -13,6 +13,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { auth, db } from "../firebase";
 import {
   ROL_PROFESOR,
+  ROL_USUARIO,
   ROLES_CON_ACCESO,
   crearPerfilPropio,
   estaBaneado,
@@ -66,8 +67,9 @@ export default function Registro() {
   const navigate = useNavigate();
   const { usuario, rol, recargarPerfil } = useAuth();
 
-  // Paso 1: rol elegido ("profesor" | "usuario"). null = todavía no eligió.
-  const [rolElegido, setRolElegido] = useState(null);
+  // Rol con el que se registra. Por defecto "usuario" (el formulario principal);
+  // las opciones de abajo lo cambian a "profesor" o "alumno".
+  const [rolElegido, setRolElegido] = useState(ROL_USUARIO);
 
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
@@ -236,12 +238,8 @@ export default function Registro() {
     return <Navigate to={rutaInicio(rol)} replace />;
   }
 
-  // Paso 1: elegir si es profesor o alumno/otro
-  if (!rolElegido) {
-    return <SelectorTipoCuenta onElegir={setRolElegido} />;
-  }
+  const esUsuario = rolElegido === ROL_USUARIO;
 
-  // Paso 2: completar el registro
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-8">
       <form
@@ -250,24 +248,30 @@ export default function Registro() {
       >
         <h1 className="mb-2 text-2xl font-bold text-gray-900">Crear cuenta</h1>
 
-        <p className="mb-6 text-sm text-gray-600">
-          Te registrás como{" "}
-          <span className="font-medium text-gray-900">
-            {rolElegido === ROL_PROFESOR ? "profesor" : "alumno u otro"}
-          </span>
-          .{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setError("");
-              setRolElegido(null);
-            }}
-            disabled={cargando}
-            className="font-medium text-indigo-600 hover:text-indigo-700 hover:underline disabled:opacity-50"
-          >
-            Cambiar
-          </button>
-        </p>
+        {esUsuario ? (
+          <p className="mb-6 text-sm text-gray-600">
+            Completá tus datos para empezar a aprender.
+          </p>
+        ) : (
+          <p className="mb-6 text-sm text-gray-600">
+            Te registrás como{" "}
+            <span className="font-medium text-gray-900">
+              {rolElegido === ROL_PROFESOR ? "profesor" : "alumno"}
+            </span>
+            .{" "}
+            <button
+              type="button"
+              onClick={() => {
+                setError("");
+                setRolElegido(ROL_USUARIO);
+              }}
+              disabled={cargando}
+              className="font-medium text-indigo-600 hover:text-indigo-700 hover:underline disabled:opacity-50"
+            >
+              Cambiar
+            </button>
+          </p>
+        )}
 
         <div className="mb-4">
           <label
@@ -400,6 +404,17 @@ export default function Registro() {
           </svg>
           {cargando ? "Registrando..." : "Registrarme con Google"}
         </button>
+
+        {/* Solo en el formulario de "usuario": opciones para los otros roles */}
+        {esUsuario && (
+          <SelectorTipoCuenta
+            disabled={cargando}
+            onElegir={(rol) => {
+              setError("");
+              setRolElegido(rol);
+            }}
+          />
+        )}
 
         <p className="mt-6 text-center text-sm text-gray-600">
           ¿Ya tenés cuenta?{" "}

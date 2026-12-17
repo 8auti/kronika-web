@@ -19,7 +19,7 @@ import {
 import { app, db } from "../firebase";
 
 // Roles que el admin puede crear: admin, editor, institución, profesor y usuario
-export const ROLES = ["usuario", "admin", "editor", "institucion", "profesor"];
+export const ROLES = ["usuario", "alumno", "admin", "editor", "institucion", "profesor"];
 
 // Roles que gestiona cada institución (profesor y alumno)
 export const ROLES_INSTITUCION = ["profesor", "alumno"];
@@ -54,7 +54,8 @@ export const RUTA_INICIO_POR_ROL = {
 // Roles que una persona puede elegir al registrarse por su cuenta
 export const ROL_USUARIO = "usuario";
 export const ROL_PROFESOR = "profesor";
-export const ROLES_REGISTRO = [ROL_USUARIO, ROL_PROFESOR];
+export const ROL_ALUMNO = "alumno";
+export const ROLES_REGISTRO = [ROL_USUARIO, ROL_PROFESOR, ROL_ALUMNO];
 
 // Rol por defecto de quien se registra solo
 export const ROL_REGISTRO = ROL_USUARIO;
