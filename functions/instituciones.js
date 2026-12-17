@@ -112,31 +112,35 @@ exports.unirseInstitucion = onCall(async (request) => {
     }
   }
 
-  // 5) Cupo de la institución (fuera de la transacción: count() es una consulta).
-  //    En el peor caso, dos altas simultáneas pueden pasarse del límite por 1.
+  // 5) La institución tiene que existir y estar activa
+  //    (el cupo por plan está desactivado más abajo; el count() iba fuera de la transacción:
+  //    en el peor caso, dos altas simultáneas podían pasarse del límite por 1).
   const instSnap = await db.doc(`users/${institucionId}`).get();
   if (!instSnap.exists || instSnap.get("rol") !== "institucion" ||
       instSnap.get("estado") === "suspendido" || instSnap.get("activo") === false) {
     throw new HttpsError("failed-precondition", "La institución no está activa.");
   }
-  // acepta "Colegio", " escuela ", etc.
-  const plan = String(instSnap.get(CAMPO_PLAN) ?? "").trim().toLowerCase();
-  const limites = LIMITES[plan];
-  if (!limites) {
-    console.warn("Institución sin plan válido", institucionId, instSnap.get(CAMPO_PLAN));
-    throw new HttpsError("failed-precondition", "La institución no tiene un plan activo.");
-  }
-  const maximo = limites[rol];
-  if (maximo != null) {
-    const agg = await db.collection("users")
-      .where("institucionId", "==", institucionId)
-      .where("rol", "==", rol)
-      .count()
-      .get();
-    if (agg.data().count >= maximo) {
-      throw new HttpsError("resource-exhausted", "La institución alcanzó el máximo de cuentas de su plan.");
-    }
-  }
+  // ---- DESACTIVADO: exigir plan y controlar el cupo ----
+  // Por ahora cualquier institución activa puede sumar alumnos y profesores, tenga o no plan.
+  // Para volver a exigir el plan (y los límites de LIMITES), descomentá este bloque.
+  // // acepta "Colegio", " escuela ", etc.
+  // const plan = String(instSnap.get(CAMPO_PLAN) ?? "").trim().toLowerCase();
+  // const limites = LIMITES[plan];
+  // if (!limites) {
+  //   console.warn("Institución sin plan válido", institucionId, instSnap.get(CAMPO_PLAN));
+  //   throw new HttpsError("failed-precondition", "La institución no tiene un plan activo.");
+  // }
+  // const maximo = limites[rol];
+  // if (maximo != null) {
+  //   const agg = await db.collection("users")
+  //     .where("institucionId", "==", institucionId)
+  //     .where("rol", "==", rol)
+  //     .count()
+  //     .get();
+  //   if (agg.data().count >= maximo) {
+  //     throw new HttpsError("resource-exhausted", "La institución alcanzó el máximo de cuentas de su plan.");
+  //   }
+  // }
 
   // 6) Transacción: revalida el código, suma el uso y crea o vincula el perfil
   await db.runTransaction(async (tx) => {
